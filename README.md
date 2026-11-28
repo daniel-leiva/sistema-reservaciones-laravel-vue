@@ -1,64 +1,35 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# Sistema de Reservaciones (Laravel + Vue.js)
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplicación web académica desarrollada con Laravel 9 y Vue.js 3 para la búsqueda y reservación de vuelos y hoteles, consulta de habitaciones disponibles, validación básica de usuarios y registro de transacciones de pago sobre MySQL.
 
-## About Laravel
+## Características principales
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Interfaz web multipágina:** vistas construidas con Blade, Bootstrap 5 y Vue.js 3 (CDN) para portada (`/inicio`), listado y filtrado de vuelos (`/lista_vuelos`), catálogo y filtrado de hoteles (`/lista_hoteles`), reservación de vuelos (`/reserva_vuelo/{id}`), reservación de hoteles (`/reserva_hotel/{id}`) y consulta de reservas (`/lista_reservas`).
+- **Módulo de aerolíneas y vuelos:** endpoints internos en `routes/web.php` para gestión de aerolíneas, listado y búsqueda de vuelos, filtrado por rango de fechas (`/api/filtrar_vuelos/{filtro_fecha1}/{filtro_fecha2}`), creación, actualización y eliminación.
+- **Módulo de hoteles y habitaciones:** gestión de hoteles (con calificación, reseña, tipos de habitación e imágenes), listado de habitaciones disponibles por hotel (`/api/habitaciones_disponibles/{hotel}`) y filtrado de habitaciones (`/api/filtrar_habitaciones/{hotel}`).
+- **Reservaciones y transacciones de pago:** registro de reservas de vuelos y hoteles con detalle de huéspedes, habitaciones y transacciones asociadas a métodos de pago (`metodo_pagos`), incluyendo registro de tarjetas en `tarjeta_clientes` y `tarjeta_cliente_hotels`.
+- **Validación básica de usuario:** endpoint `/api/validar_usuario` en `UsuarioController` para verificar credenciales contra la tabla `usuarios`.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tecnologías utilizadas
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Backend:** PHP (`^8.0.2`), Laravel (`^9.19`), Laravel Sanctum (`^3.0`)
+- **Frontend:** Blade, Vue.js 3 (CDN), Bootstrap 5, Vite (`^3.0.0`), Axios
+- **Base de datos:** MySQL (24 migraciones Eloquent)
 
-## Learning Laravel
+## Contexto y estado del proyecto
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Proyecto académico de integración web full stack con Laravel y Vue.js; **no está preparado para uso en producción ni para procesar pagos reales**.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Relación y diferencias frente a otros proyectos de reservaciones del portafolio:
+- **Frente a `api-reservaciones-laravel`:** `sistema-reservaciones-laravel-vue` amplía el alcance hacia una aplicación web completa con 6 vistas Blade/Vue funcionales, validación de usuarios, calificación de hoteles y módulos de métodos de pago y transacciones.
+- **Frente a `sistema-aerolinea-laravel-vue`:** incorpora vistas y flujos específicos para catálogo y reserva de hoteles (`/lista_hoteles`, `/reserva_hotel/{id}`), consulta unificada de reservas (`/lista_reservas`), disponibilidad/filtrado de habitaciones y validación de usuario (`/api/validar_usuario`), a diferencia de `sistema-aerolinea-laravel-vue` que centra su interfaz en vuelos (`/reservar_vuelo/{id}` y `/vuelos_reservados`).
 
-## Laravel Sponsors
+Limitaciones de seguridad y funcionalidades incompletas comprobadas en el código:
+- **Autenticación y CSRF:** los endpoints `/api/...` en `routes/web.php` carecen de middleware de autenticación o autorización, `VerifyCsrfToken` excluye todas las rutas (`*`), y `UsuarioController::validar_usuario` compara contraseñas en texto plano sin hash ni emisión de sesión o token.
+- **Datos financieros y de pago:** `TransaccionController` y `TransaccionHotelController` almacenan números de tarjeta y códigos `ccv` en columnas numéricas planas (`tarjeta_clientes` y `tarjeta_cliente_hotels`) sin tokenización ni cumplimiento PCI-DSS, y los endpoints de consulta devuelven dicha relación en JSON.
+- **Validación y configuración:** los controladores asignan parámetros sin `$request->validate(...)`, las vistas Blade consumen URLs fijas a `http://127.0.0.1:8000/api/...`, no existe ruta raíz (`/`) definida ni seeders con datos iniciales.
+- **Métodos sin implementar:** en `UsuarioController` (`store`, `show`, `update`, `destroy`) y `TransaccionHotelController::index` permanecen como plantillas vacías.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+## Autor y colaboradores
 
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- **Daniel Alejandro Arita Leiva** — Desarrollo del proyecto (único contribuyente registrado en el historial Git).
